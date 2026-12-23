@@ -1,0 +1,90 @@
+/* Idee: ein Blatt Papier, das mit Textmarkern durchgearbeitet wurde. Nur die Marker sind bunt. */
+:root {
+  --desk: #dfe5ea; --paper: #ffffff; --ink: #18222e; --soft: #566474; --line: #c9d2da; --press: #1d3f8f; --press-ink: #ffffff; --warn: #9a3412;
+  --person: #b9ecc9; --year: #ffd1a8; --title: #ffec80; --in: #ffc9de; --pub: #c5dcff; --num: #dfd2ff;
+  --ui: Seravek, "Gill Sans Nova", Ubuntu, Cantarell, Calibri, "Noto Sans", Roboto, sans-serif;
+  --read: Charter, "Bitstream Charter", "Iowan Old Style", "Noto Serif", Cambria, "DejaVu Serif", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #141b23; --paper: #1e2731; --ink: #e8edf2; --soft: #a3b1bf; --line: #394653; --press: #a9c4ff; --press-ink: #10203f; --warn: #ffb489;
+    --person: #1f5c3a; --year: #7a4313; --title: #665600; --in: #78304f; --pub: #28498a; --num: #51408a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--desk); color: var(--ink); font: 1rem/1.45 var(--ui); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--press); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem; padding: 1.1rem 1.5rem .9rem; }
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+.top p { margin: 0; color: var(--soft); }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr); gap: 1rem; padding: 0 1.5rem 1.5rem; }
+section { min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--paper); border-radius: 4px; }
+.bar { display: flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: .5rem .75rem .5rem 1.25rem; border-bottom: 1px solid var(--line); }
+h2 { flex: 1; margin: 0; font-size: 1.05rem; font-weight: 600; }
+
+textarea#text { flex: 1; width: 100%; min-height: 14rem; padding: 1.1rem 1.25rem; border: 0; resize: none; background: transparent; font: 1rem/1.6 var(--read); }
+textarea#text:focus-visible { outline-offset: -3px; }
+::placeholder { color: var(--soft); opacity: 1; }
+
+.quiet { padding: .4rem .6rem; border: 0; border-radius: 3px; background: none; color: var(--press); }
+.quiet:hover { text-decoration: underline; }
+.views { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.views button { padding: .35rem .8rem; border: 0; background: none; }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.views button:focus-visible { outline-offset: -3px; }
+
+mark { padding: .06em .18em; margin: 0 -.06em; border-radius: 2px; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.m-person { background: var(--person); } .m-year { background: var(--year); } .m-title { background: var(--title); }
+.m-in { background: var(--in); } .m-pub { background: var(--pub); } .m-num { background: var(--num); }
+.legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; padding: .6rem 1.25rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.legend mark { display: inline-block; margin: 0 .3rem .15rem 0; }
+.only { display: flex; align-items: center; gap: .4rem; }
+.only input { width: 1.05rem; height: 1.05rem; accent-color: var(--press); }
+
+.empty { flex: 1; display: grid; place-items: center; padding: 2rem; color: var(--soft); }
+.empty p { max-width: 30rem; margin: 0; }
+.list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.item { padding: .95rem 1.25rem; border-bottom: 1px solid var(--line); }
+.ref { margin: 0; font: 1.03rem/1.65 var(--read); overflow-wrap: anywhere; }
+.ref mark { cursor: pointer; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin-top: .45rem; font-size: .92rem; }
+.meta select { max-width: 100%; padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+.issue { flex: 1 1 14rem; color: var(--warn); }
+.issue::before { content: "Prüfen: "; font-weight: 600; }
+.issue:empty { display: none; }
+.meta .quiet { margin-left: auto; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .7rem .9rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--line); }
+.field { display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; }
+.field.wide { grid-column: 1 / -1; }
+.field span { color: var(--soft); }
+.field input { width: 100%; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); font-size: 1rem; }
+.fields .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.fields .foot select { padding: .35rem .4rem; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
+
+.bib { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 1.1rem 1.25rem; font: .92rem/1.55 ui-monospace, "Cascadia Mono", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; align-items: center; gap: .6rem; padding: .75rem 1.25rem; border-top: 1px solid var(--line); }
+#status { flex: 1; color: var(--soft); font-size: .95rem; }
+.primary, .second { padding: .6rem 1.1rem; border-radius: 4px; border: 1px solid var(--press); font-weight: 600; white-space: nowrap; }
+.primary { background: var(--press); color: var(--press-ink); }
+.second { background: none; color: var(--press); }
+.primary:hover, .second:hover { filter: brightness(1.12); }
+
+@media (max-width: 56rem) {
+  html, body { height: auto; }
+  .top { padding: 1rem 1rem .8rem; }
+  main { display: block; padding: 0 0 0; }
+  section { border-radius: 0; margin-bottom: .75rem; }
+  .bar { padding-left: 1rem; flex-wrap: wrap; }
+  textarea#text { height: 38vh; flex: none; padding: 1rem; }
+  .legend, .item { padding-left: 1rem; padding-right: 1rem; }
+  .list, .bib { overflow: visible; }
+  .result { margin: 0; }
+  .actions { position: sticky; bottom: 0; background: var(--paper); padding: .7rem 1rem; }
+}
