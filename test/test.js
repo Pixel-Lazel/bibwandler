@@ -52,6 +52,9 @@ assert.match(bib, /Kosten \\& Nutzen: 50\\%/);
 assert.notStrictEqual(two[0].key, two[1].key);
 assert.ok(two.every(e => /^[a-z0-9]+$/.test(e.key)));
 
+// LaTeX-Befehle aus fremdem Text dürfen nicht in der Datei landen
+assert.ok(!/\\(input|write18)/.test(B.toBib(B.parse('Müller, H. (2011). Titel \\input{x}. Bern: Huber. https://a.de/\\write18{x}'))));
+
 // Unlesbares geht nicht verloren, sondern wird gemeldet
 assert.ok(B.check(one('Hier steht einfach irgendein Text ohne Quelle')).length > 0);
 assert.deepStrictEqual(B.parse(''), []);

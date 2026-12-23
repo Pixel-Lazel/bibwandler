@@ -15,7 +15,7 @@ Lade `index.html` herunter und öffne sie im Browser. Das funktioniert unter Lin
 
 ## Datenschutz
 
-Der Text verlässt das Gerät nicht. Es gibt keinen Server, kein Tracking und keine nachgeladenen Schriften oder Bibliotheken. Zusätzlich verbietet eine Content-Security-Policy (`connect-src 'none'`) der Seite Netzwerkanfragen per Skript.
+Der Text verlässt das Gerät nicht. Es gibt keinen Server, kein Tracking und keine nachgeladenen Schriften oder Bibliotheken. Zusätzlich blockiert eine Content-Security-Policy im Browser Anfragen der Seite an fremde Server. Beim Aufruf der Website sieht GitHub als Anbieter wie üblich deine IP-Adresse, beim Öffnen der heruntergeladenen `index.html` nicht.
 
 ## Was erkannt wird
 

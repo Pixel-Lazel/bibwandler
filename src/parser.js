@@ -475,7 +475,7 @@ const Bibwandler = (() => {
   // ---------- BibTeX ----------
   const ORDER = Object.keys(LABELS);
   function escapeTex(v, k) {
-    if (['url', 'doi', 'isbn', 'issn', 'urldate'].includes(k)) return v.replace(/[{}]/g, c => encodeURIComponent(c));
+    if (['url', 'doi', 'isbn', 'issn', 'urldate'].includes(k)) return v.replace(/[{}\\]/g, c => encodeURIComponent(c));
     const names = ['author', 'editor', 'translator', 'bookauthor'].includes(k);
     v = v.replace(/\\/g, '\u0002').replace(/([&%$#_])/g, '\\$1');
     // Klammern bleiben nur stehen, wenn sie paarig sind – sonst wäre die Datei defekt.

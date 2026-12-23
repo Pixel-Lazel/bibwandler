@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- connect-src 'none': Der Browser selbst verhindert, dass diese Seite Daten verschickt. -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; font-src 'none'">
+<!-- Der Browser blockiert damit Anfragen dieser Seite an fremde Server, auch über Bilder. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Literaturverzeichnis einfügen, .bib-Datei für Zotero und Co. erhalten. Läuft komplett auf deinem Gerät.">
 <title>Bibwandler</title>
