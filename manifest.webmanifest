@@ -1,0 +1,9 @@
+{
+  "name": "Bibwandler", "short_name": "Bibwandler", "lang": "de", "start_url": "./", "scope": "./", "display": "standalone",
+  "description": "Literaturverzeichnis in eine .bib-Datei umwandeln",
+  "background_color": "#dfe5ea", "theme_color": "#dfe5ea",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
