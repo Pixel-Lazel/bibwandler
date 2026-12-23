@@ -1,6 +1,7 @@
 # Bibwandler
 
 Literaturverzeichnis einfügen, `.bib`-Datei für Zotero, JabRef oder LaTeX herausbekommen.
+**[Direkt im Browser ausprobieren](https://pixel-lazel.github.io/bibwandler/)**
 
 ![Links das eingefügte Verzeichnis, rechts die erkannten Angaben mit farbigen Markierungen](screenshot.png)
 
