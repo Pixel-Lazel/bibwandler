@@ -5,6 +5,7 @@ const Bibwandler = (() => {
 
   // ---------- Wortlisten ----------
   const PARTICLES = new Set(['von', 'van', 'vom', 'de', 'der', 'den', 'du', 'la', 'le', 'zu', 'zur', 'di', 'da', 'dos', 'das', 'del', 'della', 'bin', 'ibn', 'al', 'ten', 'ter', 'af', 'av', 'und']);
+   const VORNAMEN = new Set(['Karl', 'Lisa', 'Hans', 'Bernd', 'Sascha']);
   const CITIES = new Set(('Berlin München Hamburg Frankfurt Köln Stuttgart Leipzig Dresden Wien Zürich Bern Basel Göttingen Tübingen Heidelberg ' +
     'Freiburg Bielefeld Münster Wiesbaden Weinheim Opladen Darmstadt Paderborn Würzburg Marburg Konstanz Reinbek Bonn Düsseldorf Hannover ' +
     'Mainz Weimar Jena Halle Essen Bochum Dortmund Bremen Kiel Gießen Kassel Augsburg Regensburg Nürnberg Erlangen Mannheim Karlsruhe ' +
@@ -358,6 +359,7 @@ const Bibwandler = (() => {
         else if ((m = s.match(/^(\p{Lu}[\p{L}'’-]+, (?:\p{Lu}[\p{L}-]*\.?\s?){1,3}), (\p{Lu}[^,]*\p{Ll}.+)$/u)) && looksLikeAuthors(m[1])) { who = m[1]; rest = m[2]; }
         else if ((m = protect(s).match(/^(\p{Lu}[^,.:"„“»]{1,40},\s(?:\p{Lu}[\p{L}-]*\u0001?[\s-]?)+)\s+(\p{Lu}\p{Ll}.+)$/u)) && /\u0001\s*$/.test(m[1]) && looksLikeAuthors(unprotect(m[1]))) { who = unprotect(m[1]); rest = unprotect(m[2]); }
       }
+            if (!who && (m = s.match(/^(\p{Lu}\p{L}+) (\p{Lu}\p{L}+), (.+)$/u)) && VORNAMEN.has(m[1])) { who = m[1] + ' ' + m[2]; rest = m[3]; }
       if (who) {
         const { names, others } = parseNames(who);
         if (others) names.push({ literal: 'others', others: true });
@@ -504,7 +506,13 @@ const Bibwandler = (() => {
     if (f.title && f.title.length > 260) issues.push('Titel ungewöhnlich lang');
     return issues;
   }
-
+  // Vorschlag für "Vorname Nachname, Titel": wird erst per Klick übernommen
+  function guessAuthor(entry) {
+    const f = entry.fields;
+    if (f.author || f.editor || !f.title) return null;
+    const m = f.title.match(/^(\p{Lu}\p{L}+) (\p{Lu}\p{L}+), (.+)$/u);
+    return m ? { author: m[2] + ', ' + m[1], title: m[3] } : null;
+  }
   // ---------- BibTeX ----------
   const ORDER = Object.keys(LABELS);
   function escapeTex(v, k) {
@@ -546,6 +554,6 @@ const Bibwandler = (() => {
     return assignKeys(splitEntries(text).map(r => { const e = parseEntry(r, prev); if (e._people) prev = e._people; delete e._people; return e; }));
   }
 
-  return { parse, parseEntry, splitEntries, parseNames, check, toBib, assignKeys, LABELS, TYPES, ORDER };
+  return { guessAuthor, parse, parseEntry, splitEntries, parseNames, check, toBib, assignKeys, LABELS, TYPES, ORDER };
 })();
 if (typeof module !== 'undefined') module.exports = Bibwandler;

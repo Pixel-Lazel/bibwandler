@@ -30,6 +30,7 @@ is('Simmel, Georg: Philosophie des Geldes (= Gesamtausgabe, Bd. 6). Frankfurt am
 is('Schulz, Eva: Zwei Bände Lyrik. Leipzig: Insel 1920.', 'book', { title: 'Zwei Bände Lyrik', volumes: undefined });
 is('Luhmann, Niklas: Soziale Systeme. Grundriß einer allgemeinen Theorie. Frankfurt am Main: Suhrkamp 1984 (= stw 666).', 'book', { year: '1984', series: 'stw', number: '666' });
 // APA, Harvard
+is('Hans Müller, Die Stadt der Zukunft, in: Merkur 71 (2017), H. 815, S. 5-19.', 'article', { author: 'Müller, Hans', title: 'Die Stadt der Zukunft' });
 is('Brown, B. (Host). (2020, March 20). Unlocking us [Audio podcast]. Spotify. https://open.spotify.com/show/xyz', 'online', { author: 'Brown, B.', year: '2020' });
 is('Smith, N. (1979). Toward a theory of gentrification: A back to the city movement by capital, not people. Journal of the American Planning Association, 45(4), 538–548. https://doi.org/10.1080/01944367908977002', 'article', { journal: 'Journal of the American Planning Association', volume: '45', number: '4', pages: '538--548', doi: '10.1080/01944367908977002' });
 is('Beauchamp, T. L., & Childress, J. F. (2019). Principles of biomedical ethics (8th ed.). Oxford University Press.', 'book', { author: 'Beauchamp, T. L. and Childress, J. F.', edition: '8', publisher: 'Oxford University Press' });

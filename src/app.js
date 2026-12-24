@@ -74,10 +74,13 @@ Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Ma
     const li = el('li', { className: 'item' }), ref = el('p', { className: 'ref' }), issue = el('span', { className: 'issue' });
     const type = el('select', { ariaLabel: 'Art der Quelle' }, ...Object.entries(TYPES).map(([v, t]) => el('option', { value: v, textContent: t })));
     const edit = el('button', { type: 'button', className: 'quiet', textContent: 'Bearbeiten', ariaExpanded: 'false' });
+        const guess = el('button', { type: 'button', className: 'quiet' });
     let panel = null;
     const refresh = () => {
       paint(ref, entry); type.value = entry.type;
       const i = Bibwandler.check(entry); issue.textContent = i.join('. '); li.classList.toggle('bad', !!i.length);
+      const g = Bibwandler.guessAuthor(entry); guess.hidden = !g;
+      if (g) guess.textContent = `Autor: ${g.author}?`;
     };
     const changed = () => {
       edits.set(entry.raw, entry); Bibwandler.assignKeys(entries);
@@ -106,6 +109,7 @@ Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Ma
       panel = fresh; edit.ariaExpanded = 'true'; edit.textContent = 'Schließen';
     };
     edit.addEventListener('click', () => { if (panel) { panel.remove(); panel = null; edit.ariaExpanded = 'false'; edit.textContent = 'Bearbeiten'; } else build(); });
+        guess.addEventListener('click', () => { Object.assign(entry.fields, Bibwandler.guessAuthor(entry)); changed(); if (panel) build(); });
     type.addEventListener('change', () => {
       const from = entry.type, to = entry.type = type.value, f = entry.fields;
       // Titel des Ganzen beim Wechsel mitnehmen (Zeitschrift <-> Sammelband <-> Website)
@@ -118,7 +122,7 @@ Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Ma
       const k = e.target._key; if (!panel) build();
       const i = panel.querySelector(`[data-k="${k}"]`); if (i) i.focus();
     });
-    li.append(ref, el('div', { className: 'meta' }, type, issue, edit));
+    li.append(ref, el('div', { className: 'meta' }, type, issue, guess, edit));
     refresh();
     return li;
   }
