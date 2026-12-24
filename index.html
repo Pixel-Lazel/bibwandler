@@ -352,18 +352,30 @@ const Bibwandler = (() => {
     return tidy(s);
   }
 
+  // "(= edition suhrkamp 1722)". Läuft vor takeYear, sonst gilt die Reihennummer als Jahr.
   function takeSeries(s, f) {
-    return s.replace(/[\(\[]\s*=\s*([^()\[\]]+)[\)\]]\.?/, (_, x) => {
+    return s.replace(/[\(\[]\s*(?:=\s*([^()\[\]]+)|((?:edition|suhrkamp|stw|utb|rororo|dtv|reclam|universal-bibliothek|schriftenreihe)\b[^()\[\]]*\s\d+))\s*[\)\]](\.?)/i, (_, a, b, dot) => {
+      const x = a || b;
       const m = x.match(/^(.*?)[\s,;:]*(?:Bd\.|Band|Vol\.|Nr\.)?\s*(\d+)\s*$/);
       f.series = trimEnds(m ? m[1] : x);
       if (m) f.number = m[2];
-      return '';
+      return dot;
+    });
+  }
+
+  // "2 Bde.", "in drei Bänden" ist der Umfang, nicht Teil von Titel oder Verlag.
+  // Nur nach Satzzeichen, damit "Roman in vier Bänden" und "Zwei Bände Lyrik" heil bleiben.
+  const COUNT = { zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, two: 2, three: 3, four: 4 };
+  function takeVolumes(s, f) {
+    return s.replace(/(?:[,.]\s*\(?|\()\s*(?:in\s+)?(\d{1,2}|zwei|drei|vier|fünf|sechs|two|three|four)\s+(?:Teil)?(?:Bde\b\.?|Bänden?\b|vols\b\.?|volumes\b)\)?(?=\s*(?:$|[.,;:(]|\p{L}))/iu, (all, n) => {
+      f.volumes = String(COUNT[n.toLowerCase()] || n);
+      return all.trim()[0] === ',' ? ',' : '.';
     });
   }
 
   // "Titel. Untertitel. Ort: Verlag" -> Titel + Verlagsangaben
   function splitBook(s, f, { authorDate = false, titleKey = 'title', quoted = false } = {}) {
-    s = takeSeries(takePeople(takeEdition(s, f), f), f);
+    s = takeVolumes(takePeople(takeEdition(s, f), f), f);
     s = s.replace(/[,.]?\s*\b(?:Bd|Band|Vol|Volume)\.?\s*(\d+|[IVX]+)\b/, (_, v) => { f.volume = v; return ''; });
     s = trimEnds(tidy(s).replace(/([^.])\.\s*$/, '$1'));
     let segs = sentences(s), m;
@@ -375,7 +387,7 @@ const Bibwandler = (() => {
       if (!only && (m = last.match(/^([^:]{2,80}):\s*(.+)$/)) && placeShaped(m[1]) && (isPlace(m[1]) || PUBLISHER.test(m[2]) || words(m[2]).length <= 5)) { f.address = trimEnds(m[1]); setPub(m[2]); segs.pop(); return; }
       if ((m = last.match(/^(.*?)[,.(]\s*([^,:]{2,60}(?:,\s*[A-Z]{2}(?:, USA)?)?):\s*([^:]+?)\)?$/)) && placeShaped(m[2]) && isPlace(m[2])) { f.address = m[2].trim(); setPub(m[3]); segs[segs.length - 1] = m[1]; return; }
       if ((m = last.match(/^(?:(.*),\s*)?([^,]{2,60}),\s*([^,]{2,60})$/)) && isPlace(m[3]) && (!only || m[1]) && (PUBLISHER.test(m[2]) || words(m[2]).length <= 3 && !/(?:^|\s)(?:der|die|das|des|und|of|the|and|in|zur|zum)\s/i.test(m[2]))) { f.address = m[3].trim(); setPub(m[2]); if (m[1]) segs[segs.length - 1] = m[1]; else segs.pop(); return; }
-      if (!only && isPlace(last)) { f.address = last; segs.pop(); return; }
+      if (!only && isPlace(last) && isPlace(last.split(',')[0])) { f.address = last; segs.pop(); return; }
       if ((m = last.match(/^(.+),\s*([^,]{2,60})$/)) && (isPlace(m[2]) || (PUBLISHER.test(m[2]) && words(m[2]).length <= 6))) {
         if (isPlace(m[2])) f.address = m[2]; else setPub(m[2]);
         const rest = m[1];
@@ -434,11 +446,24 @@ const Bibwandler = (() => {
     return tidy(s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length));
   }
 
+  // "Pflegeberufegesetz vom 17. Juli 2017 (BGBl. I S. 2581), zuletzt geändert ..."
+  function parseLaw(raw) {
+    const s = raw.replace(NUMBERED, '').trim();
+    const m = /\bR?GBl\b|\bBGBl\b|\bGVBl\b/.test(s) && s.match(new RegExp(`^([^:]{3,250}?),?\\s+((?:in der Fassung[^,(]*?\\s)?vom\\s+(${DATE}).*)$`, 'i'));
+    const iso = m && isoDate(m[3]);
+    if (!iso) return null;
+    return { type: 'misc', fields: { title: m[1], year: iso.slice(0, 4), month: String(+iso.slice(5, 7)), day: String(+iso.slice(8)), note: trimEnds(m[2]) }, raw };
+  }
+
   // ---------- Eine Angabe ----------
   function parseEntry(raw, prev) {
+    const law = parseLaw(raw);
+    if (law) return law;
     const f = {}; let type = '', m, authorDate = false;
     let s = raw.replace(/\s+/g, ' ').replace(NUMBERED, '').replace(/^[•▪◦*·]\s*|^[-–]\s+(?=\p{Lu})/u, '').trim();
-    s = takeCommon(s, f);
+    s = tidy(takeSeries(takeCommon(s, f), f));
+    // APA nennt Rollen vor dem Jahr: "Brown, B. (Host). (2020)"
+    s = s.replace(/\s*\((?:Hosts?|Moderation|Regie|Regisseur(?:in)?|(?:Executive )?Producers?|Directors?|Writers?)\)\.?(?=\s*\()/i, '');
 
     // Wer?
     let who = null, rest = s;
@@ -448,7 +473,10 @@ const Bibwandler = (() => {
       if ((m = rest.match(new RegExp(`^[.,:]?\\s*\\(?(${YEAR})[a-z]?\\)?\\s*[.:,]\\s*(.+)$`)))) { f.year = m[1]; rest = m[2]; authorDate = true; }
       rest = rest.replace(/^[.,:;\s]+/, '');
     } else {
-      if ((m = s.match(new RegExp(`^(.{2,500}?)[\\s,.]*[\\(\\[](${YEAR}|o\\. ?J\\.|n\\.d\\.|im Druck|in press)([a-z])?(?:\\s*[\\/,\\[][^)]*)?[\\)\\]]\\s*[.:,]?\\s*(.*)$`))) && m[4] && (looksLikeAuthors(m[1]) || words(m[1]).length <= 6 && !/["„“»:.]/.test(m[1]) && !/^\s*$/.test(m[4]) && !/^[:,]?\s*(?:S\.|pp|\d)/.test(m[4]))) {
+      // "Benjamin, Walter 2010 [1935]: ..." und "(2010 [1935])" – Ausgabe und Ersterscheinung
+      if ((m = s.match(new RegExp(`^([^"„“»:]{2,300}?)[,.]?\\s+\\(?(${YEAR})[a-z]?\\s*\\[(${YEAR})\\]\\)?\\s*[.:,]\\s*(.+)$`))) && looksLikeAuthors(m[1])) {
+        who = m[1]; f.year = m[2]; f.origdate = m[3]; rest = m[4]; authorDate = true;
+      } else if ((m = s.match(new RegExp(`^(.{2,500}?)[\\s,.]*[\\(\\[](${YEAR}|o\\. ?J\\.|n\\.d\\.|im Druck|in press)([a-z])?(?:\\s*[\\/,\\[][^)]*)?[\\)\\]]\\s*[.:,]?\\s*(.*)$`))) && m[4] && (looksLikeAuthors(m[1]) || words(m[1]).length <= 6 && !/["„“»:.]/.test(m[1]) && !/^\s*$/.test(m[4]) && !/^[:,]?\s*(?:S\.|pp|\d)/.test(m[4]))) {
         who = m[1]; rest = m[4]; authorDate = true;
         if (/^\d/.test(m[2])) f.year = m[2];
         const d = s.slice(m[1].length).match(new RegExp(`\\(${YEAR},\\s*(${MON})`));
@@ -479,6 +507,9 @@ const Bibwandler = (() => {
       }
     }
     rest = rest.replace(new RegExp(`^[\\(\\[]${ROLE}[\\)\\]]\\s*[.:,]?\\s*`, 'i'), () => { if (f.author) { f.editor = f.author; delete f.author; } return ''; });
+
+    // "o. O.", "o. O. u. J.", "o. O., o. J." – ohne Ort, ohne Jahr
+    rest = tidy(rest.replace(/(^|[\s,(\[])o\. ?O\.(?:,?\s*(?:u\.|und)?\s*(?:o\. ?)?J\.)?[)\]]?/g, '$1'));
 
     // Hochschulschrift?
     const thesis = rest.match(/[\s,.(\[](Dissertation|Diss\.?|Doktorarbeit|Doctoral (?:dissertation|thesis)|Ph\.?D\.?(?: thesis| dissertation)?|Habilitation(?:sschrift)?|Master(?:arbeit|thesis|'s thesis|’s thesis)|Bachelor(?:arbeit|thesis)|Diplomarbeit|Magisterarbeit)(?=[\s,.:;)\]]|$)/);
@@ -596,10 +627,10 @@ const Bibwandler = (() => {
     phdthesis: [['author'], ['title'], ['school'], ['year']], mastersthesis: [['author'], ['title'], ['school'], ['year']],
     online: [['title'], ['url']], misc: [['title'], ['year']]
   };
-  const LABELS = { author: 'Autor', editor: 'Herausgeber', title: 'Titel', booktitle: 'Buchtitel', journal: 'Zeitschrift', year: 'Jahr', month: 'Monat', day: 'Tag', volume: 'Band', number: 'Heft/Nummer', pages: 'Seiten', publisher: 'Verlag', address: 'Ort', edition: 'Auflage', series: 'Reihe', school: 'Hochschule', organization: 'Website/Organisation', translator: 'Übersetzer', bookauthor: 'Autor des Buchs', origdate: 'Ersterscheinung', type: 'Art der Arbeit', pagetotal: 'Seitenzahl gesamt', doi: 'DOI', isbn: 'ISBN', issn: 'ISSN', url: 'URL', urldate: 'Abgerufen am', note: 'Notiz' };
+  const LABELS = { author: 'Autor', editor: 'Herausgeber', title: 'Titel', booktitle: 'Buchtitel', journal: 'Zeitschrift', year: 'Jahr', month: 'Monat', day: 'Tag', volume: 'Band', volumes: 'Anzahl Bände', number: 'Heft/Nummer', pages: 'Seiten', publisher: 'Verlag', address: 'Ort', edition: 'Auflage', series: 'Reihe', school: 'Hochschule', organization: 'Website/Organisation', translator: 'Übersetzer', bookauthor: 'Autor des Buchs', origdate: 'Ersterscheinung', type: 'Art der Arbeit', pagetotal: 'Seitenzahl gesamt', doi: 'DOI', isbn: 'ISBN', issn: 'ISSN', url: 'URL', urldate: 'Abgerufen am', note: 'Notiz' };
   const TYPES = { book: 'Buch', article: 'Artikel', incollection: 'Beitrag im Sammelband', inproceedings: 'Tagungsbeitrag', phdthesis: 'Dissertation', mastersthesis: 'Abschlussarbeit', online: 'Website', misc: 'Sonstiges' };
   const NOISE = new Set(('hrsg herausgegeben edited editor editors verlag auflage aufl seiten band heft jahrgang nummer pages online verfügbar unter abgerufen zugriff zuletzt letzter zugegriffen accessed retrieved available from  übers trans masterarbeit bachelorarbeit diplomarbeit masterthesis französischen englischen amerikanischen italienischen spanischen deutschen ' +
-    'aufgerufen eingesehen abrufbar https http doi isbn issn ders dies edition isuue volume issue original erschienen work published aus dem übersetzt translated engl franz und and dissertation diss januar februar märz april juni juli august september oktober november dezember january february march june july october december erweiterte überarbeitete aktualisierte durchgesehene unveränderte neubearbeitete vollständig ergänzte korrigierte').split(' '));
+    'aufgerufen eingesehen abrufbar https http doi isbn issn ders dies edition isuue volume issue original erschienen work published aus dem übersetzt translated engl franz und and dissertation diss januar februar märz april juni juli august september oktober november dezember january february march june july october december erweiterte überarbeitete aktualisierte durchgesehene unveränderte neubearbeitete vollständig ergänzte korrigierte bände bänden teilbände teilbänden vols volumes zwei drei vier fünf sechs three four host hosts moderation regie producer director').split(' '));
 
   function check(entry) {
     const issues = [], f = entry.fields;
@@ -610,6 +641,8 @@ const Bibwandler = (() => {
       const lost = [...new Set(src.match(/\p{L}{4,}/gu) || [])].filter(w => !NOISE.has(w.toLowerCase()) && !/^(überarb|erw|aktual|durchges|unveränd|neubearb|vollst)/i.test(w) && !hay.includes(w.toLowerCase()));
       if (lost.length) issues.push(`Nicht zugeordnet: ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ' …' : ''}`);
     }
+    // Jahreszahlen oder halbe Klammern gehören hier nie hin: Dann wurde etwas falsch getrennt.
+    for (const k of ['author', 'editor', 'publisher', 'address']) if (f[k] && (/\d{4}/.test(f[k]) || f[k].split('(').length !== f[k].split(')').length)) issues.push(`${LABELS[k]} prüfen`);
     if (f.title && f.title.length > 260) issues.push('Titel ungewöhnlich lang');
     return issues;
   }
@@ -674,7 +707,7 @@ Foucault, Michel. "The Subject and Power." Critical Inquiry 8, no. 4 (1982): 777
 Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Main 2019.
 [Autor unbekannt]: Pflegealltag früher und heute.`;
 
-  const KIND = { author: 'person', editor: 'person', translator: 'person', bookauthor: 'person', year: 'year', title: 'title', journal: 'in', booktitle: 'in', organization: 'in', series: 'in', publisher: 'pub', address: 'pub', school: 'pub', volume: 'num', number: 'num', pages: 'num', edition: 'num', doi: 'num', isbn: 'num', issn: 'num', url: 'num', origdate: 'year' };
+  const KIND = { author: 'person', editor: 'person', translator: 'person', bookauthor: 'person', year: 'year', title: 'title', journal: 'in', booktitle: 'in', organization: 'in', series: 'in', publisher: 'pub', address: 'pub', school: 'pub', volume: 'num', volumes: 'num', number: 'num', pages: 'num', edition: 'num', doi: 'num', isbn: 'num', issn: 'num', url: 'num', origdate: 'year' };
   const SHOW = {
     book: ['author', 'editor', 'title', 'year', 'publisher', 'address', 'edition'],
     article: ['author', 'title', 'journal', 'year', 'volume', 'number', 'pages'],
@@ -719,7 +752,7 @@ Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Ma
     if (f.origdate) find(`(?<!\\d)${rx(f.origdate)}(?!\\d)`, 'origdate');
     if (f.pages) find(`(?<!\\d)${rx(f.pages).replace(/-+/g, '\\s*[-–—]+\\s*')}(?!\\d)`, 'pages', Math.max(0, after.title || 0));
     const base = Math.max(0, after.journal || 0, after.title || 0);
-    for (const k of ['isbn', 'issn', 'edition', 'volume', 'number']) if (f[k]) find(`(?<!\\d)${rx(f[k])}(?!\\d)`, k, base);
+    for (const k of ['isbn', 'issn', 'edition', 'volume', 'volumes', 'number']) if (f[k]) find(`(?<!\\d)${rx(f[k])}(?!\\d)`, k, base);
     return taken.sort((a, b) => a.start - b.start);
   }
   function paint(p, entry) {

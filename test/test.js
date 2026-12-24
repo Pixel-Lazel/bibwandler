@@ -19,7 +19,18 @@ is('Schulz, Peter: Die neue Stadt. In: Die Zeit, 12.03.2010, S. 5.', 'article', 
 is('Meyer, Lena: Pflege und Würde. Diss., Universität Köln 2012.', 'phdthesis', { school: 'Universität Köln', year: '2012' });
 is('Bourdieu, Pierre: Die feinen Unterschiede. Kritik der gesellschaftlichen Urteilskraft, übersetzt von Bernd Schwibs, Frankfurt a.M. 1982.', 'book', { translator: 'Schwibs, Bernd', address: 'Frankfurt a.M.' });
 is('Kaiser, Mario, Die Zukunft der Pflege, Berlin 2015.', 'book', { author: 'Kaiser, Mario', title: 'Die Zukunft der Pflege' });
+is('Butler, Judith: Das Unbehagen der Geschlechter. Aus dem Amerikanischen von Kathrina Menke. Frankfurt a. M.: Suhrkamp 1991 (= edition suhrkamp 1722).', 'book', { year: '1991', publisher: 'Suhrkamp', series: 'edition suhrkamp', number: '1722' });
+is('Foucault, Michel: Überwachen und Strafen. Die Geburt des Gefängnisses, Frankfurt a. M. 1994 [1975].', 'book', { title: 'Überwachen und Strafen. Die Geburt des Gefängnisses', address: 'Frankfurt a. M.', year: '1994', origdate: '1975' });
+is('Sloterdijk, Peter: Kritik der zynischen Vernunft, 2 Bände, Frankfurt/M. 1983.', 'book', { title: 'Kritik der zynischen Vernunft', volumes: '2', publisher: undefined });
+is('Habermas, Jürgen (1981): Theorie des kommunikativen Handelns. 2 Bde. Frankfurt am Main: Suhrkamp.', 'book', { title: 'Theorie des kommunikativen Handelns', volumes: '2' });
+is('Benjamin, Walter 2010 [1935]: Das Kunstwerk im Zeitalter seiner technischen Reproduzierbarkeit, Berlin: Suhrkamp.', 'book', { author: 'Benjamin, Walter', year: '2010', origdate: '1935' });
+is('van der Berg, Jan (o. J.): Stadt und Raum. o. O.', 'misc', { title: 'Stadt und Raum', publisher: undefined });
+is('Pflegeberufegesetz vom 17. Juli 2017 (BGBl. I S. 2581), zuletzt geändert durch Art. 9a des Gesetzes vom 11. Juli 2021 (BGBl. I S. 2754).', 'misc', { title: 'Pflegeberufegesetz', year: '2017', pages: undefined });
+is('Simmel, Georg: Philosophie des Geldes (= Gesamtausgabe, Bd. 6). Frankfurt am Main: Suhrkamp 1989.', 'book', { title: 'Philosophie des Geldes', series: 'Gesamtausgabe', number: '6', publisher: 'Suhrkamp' });
+is('Schulz, Eva: Zwei Bände Lyrik. Leipzig: Insel 1920.', 'book', { title: 'Zwei Bände Lyrik', volumes: undefined });
+is('Luhmann, Niklas: Soziale Systeme. Grundriß einer allgemeinen Theorie. Frankfurt am Main: Suhrkamp 1984 (= stw 666).', 'book', { year: '1984', series: 'stw', number: '666' });
 // APA, Harvard
+is('Brown, B. (Host). (2020, March 20). Unlocking us [Audio podcast]. Spotify. https://open.spotify.com/show/xyz', 'online', { author: 'Brown, B.', year: '2020' });
 is('Smith, N. (1979). Toward a theory of gentrification: A back to the city movement by capital, not people. Journal of the American Planning Association, 45(4), 538–548. https://doi.org/10.1080/01944367908977002', 'article', { journal: 'Journal of the American Planning Association', volume: '45', number: '4', pages: '538--548', doi: '10.1080/01944367908977002' });
 is('Beauchamp, T. L., & Childress, J. F. (2019). Principles of biomedical ethics (8th ed.). Oxford University Press.', 'book', { author: 'Beauchamp, T. L. and Childress, J. F.', edition: '8', publisher: 'Oxford University Press' });
 is('Statistisches Bundesamt (2023): Pflegestatistik 2021. Online unter: https://www.destatis.de/DE/pflege.html (Zugriff: 12.03.2024).', 'online', { author: '{Statistisches Bundesamt}', title: 'Pflegestatistik 2021', urldate: '2024-03-12', url: 'https://www.destatis.de/DE/pflege.html' });

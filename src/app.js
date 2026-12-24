@@ -12,7 +12,7 @@ Foucault, Michel. "The Subject and Power." Critical Inquiry 8, no. 4 (1982): 777
 Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Main 2019.
 [Autor unbekannt]: Pflegealltag früher und heute.`;
 
-  const KIND = { author: 'person', editor: 'person', translator: 'person', bookauthor: 'person', year: 'year', title: 'title', journal: 'in', booktitle: 'in', organization: 'in', series: 'in', publisher: 'pub', address: 'pub', school: 'pub', volume: 'num', number: 'num', pages: 'num', edition: 'num', doi: 'num', isbn: 'num', issn: 'num', url: 'num', origdate: 'year' };
+  const KIND = { author: 'person', editor: 'person', translator: 'person', bookauthor: 'person', year: 'year', title: 'title', journal: 'in', booktitle: 'in', organization: 'in', series: 'in', publisher: 'pub', address: 'pub', school: 'pub', volume: 'num', volumes: 'num', number: 'num', pages: 'num', edition: 'num', doi: 'num', isbn: 'num', issn: 'num', url: 'num', origdate: 'year' };
   const SHOW = {
     book: ['author', 'editor', 'title', 'year', 'publisher', 'address', 'edition'],
     article: ['author', 'title', 'journal', 'year', 'volume', 'number', 'pages'],
@@ -57,7 +57,7 @@ Snowden, Edward: Permanent Record. Meine Geschichte. S. Fischer, Frankfurt am Ma
     if (f.origdate) find(`(?<!\\d)${rx(f.origdate)}(?!\\d)`, 'origdate');
     if (f.pages) find(`(?<!\\d)${rx(f.pages).replace(/-+/g, '\\s*[-–—]+\\s*')}(?!\\d)`, 'pages', Math.max(0, after.title || 0));
     const base = Math.max(0, after.journal || 0, after.title || 0);
-    for (const k of ['isbn', 'issn', 'edition', 'volume', 'number']) if (f[k]) find(`(?<!\\d)${rx(f[k])}(?!\\d)`, k, base);
+    for (const k of ['isbn', 'issn', 'edition', 'volume', 'volumes', 'number']) if (f[k]) find(`(?<!\\d)${rx(f[k])}(?!\\d)`, k, base);
     return taken.sort((a, b) => a.start - b.start);
   }
   function paint(p, entry) {
